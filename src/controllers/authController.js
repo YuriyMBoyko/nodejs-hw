@@ -123,7 +123,9 @@ export const requestResetEmail = async (req, res) => {
   const user = await User.findOne({ email });
 
   if (!user) {
-    throw createHttpError(500, 'User not found');
+    return res.status(200).json({
+      message: 'Password reset email sent successfully'
+    });
   }
 /* this is for testing only
   if (!user) {
