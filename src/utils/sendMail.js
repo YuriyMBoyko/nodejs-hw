@@ -7,10 +7,12 @@ const transporter = nodemailer.createTransport({
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASSWORD
   },
+/*
   secure: false,
   tls: {
     rejectUnauthorized: false,
-  }
+  },
+*/
 });
 
 export const sendEmail = async (options) => {

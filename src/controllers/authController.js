@@ -138,7 +138,9 @@ export const requestResetEmail = async (req, res) => {
     { expiresIn: '15m' }
   );
 
-  console.log(`ResetToken is ${resetToken}`);
+  if (!isProd) {
+    console.log(`ResetToken is ${resetToken}`);
+  }
 
   const templatePath = path.resolve('src/templates/reset-password-email.html');
 
