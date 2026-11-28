@@ -117,11 +117,15 @@ export const refreshUserSession = async (req, res) => {
 
 export const requestResetEmail = async (req, res) => {
   const { email } = req.body;
-
+/* this is for testing only
   const isProd = process.env.NODE_ENV === 'production';
-
+*/
   const user = await User.findOne({ email });
 
+  if (!user) {
+    throw createHttpError(500, 'User not found');
+  }
+/* this is for testing only
   if (!user) {
     if (isProd) {
       return res.status(200).json({
@@ -131,17 +135,17 @@ export const requestResetEmail = async (req, res) => {
       throw createHttpError(500, 'User not found');
     }
   }
-
+*/
   const resetToken = jwt.sign(
     { sub: user._id, email },
     process.env.JWT_SECRET,
     { expiresIn: '15m' }
   );
-
+/* this is for testing only
   if (!isProd) {
     console.log(`ResetToken is ${resetToken}`);
   }
-
+*/
   const templatePath = path.resolve('src/templates/reset-password-email.html');
 
   const templateSource = await fs.readFile(templatePath, 'utf-8');
@@ -160,12 +164,16 @@ export const requestResetEmail = async (req, res) => {
       subject: 'Reset your password',
       html
     });
-  } catch(error) {
+  } catch {
+    throw createHttpError(500, 'Failed to send the email, please, try again later.');
+/* this is for testing only
+    } catch(error) {
     if (isProd) {
       throw createHttpError(500, 'Failed to send the email, please, try again later.');
     } else {
       throw createHttpError(500, error.message);
     }
+*/
   }
 
   res.status(200).json({
